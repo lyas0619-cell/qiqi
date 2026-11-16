@@ -2431,6 +2431,77 @@ h1 small{
 }
 .tip-howto b{color:var(--accent);font-weight:650}
 
+
+/* ===== 声明页按钮：更醒目 ===== */
+#gagree{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .25s;
+}
+#gagree .gbtn-arrow{
+  font-size:22px;font-weight:300;line-height:1;
+  opacity:.9;
+}
+/* 可用状态：呼吸灯 + 上浮 */
+#gagree:not(:disabled){
+  animation:gatePulse 2s ease-in-out infinite;
+}
+@keyframes gatePulse{
+  0%,100%{
+    transform:translateY(0);
+    box-shadow:0 4px 16px rgba(59,74,122,.28);
+  }
+  50%{
+    transform:translateY(-2px);
+    box-shadow:0 8px 28px rgba(59,74,122,.42);
+  }
+}
+#gagree:not(:disabled) .gbtn-arrow{
+  animation:arrowBounce 1.4s ease-in-out infinite;
+}
+@keyframes arrowBounce{
+  0%,100%{transform:translateX(0);opacity:.7}
+  50%{transform:translateX(4px);opacity:1}
+}
+/* 倒计时中：明显是"还不能点" */
+#gagree:disabled{
+  background:#c8ccd8 !important;
+  color:#8a8f9e !important;
+  box-shadow:none !important;
+  cursor:not-allowed;
+  opacity:1;
+}
+#gagree:disabled .gbtn-arrow{display:none}
+
+/* 倒计时提示更醒目 */
+.gate-countdown{
+  font-size:13px !important;
+  font-weight:600;
+  color:#5a6480 !important;
+  letter-spacing:.2px;
+}
+.gate-countdown b{
+  color:var(--accent) !important;
+  font-size:17px !important;
+  font-weight:750;
+}
+.gate-countdown.done{
+  color:var(--accent) !important;
+  font-size:14px !important;
+  font-weight:700;
+  animation:doneBlink 1.4s ease-in-out infinite;
+}
+@keyframes doneBlink{
+  0%,100%{opacity:.75}
+  50%{opacity:1}
+}
+.gate-foot{
+  font-size:11.5px !important;
+  color:#9aa0b0 !important;
+  line-height:1.7;
+  margin-top:10px;
+}
+
 </style>
 </head>
 <body>
@@ -2553,10 +2624,13 @@ h1 small{
     </div>
 
     <button id="gagree" class="gate-btn" disabled>
-      我 已 知 晓 并 同 意
+      <span class="gbtn-txt">我 已 知 晓 并 同 意</span>
+      <span class="gbtn-arrow">›</span>
     </button>
 
-    <div class="gate-foot">不同意请直接关闭本页面</div>
+    <div class="gate-foot">
+      点上方按钮才能进入 · 不同意请直接关闭本页面
+    </div>
   </div>
 </div>
 
@@ -3056,6 +3130,7 @@ const SITE = {
   // 题材分类（大众化标签）：取向 bl/gl/bg/gb ｜关系 骨科/年上/年下/伪骨 ｜题材 人外/高干/囚禁/强制/重生/穿书/无限流/灵异/玄幻/修真/末世/ABO/sm ｜背景 现代/古风/校园/豪门/娱乐圈
   // 【方案B】核心标签，新增「无cp向」
   cats: {
+    "尤随安": ["bg", "现代", "顶富", "年下", "粘人", "腹黑", "占有欲强", "混血"],
     "聚桦 · 直播平台": ["bg", "直播", "平台", "np", "特殊"],
     "俞安": ["bg", "古风", "仙侠", "修真", "师尊", "年上", "白切黑", "疯批", "占有欲强", "救赎"],
     "殷慕白": ["bg", "年下", "小妈文学", "豪门", "现代"],
@@ -3117,6 +3192,7 @@ const SITE = {
   ],
 
   items: [
+    { role:"尤随安", file:"尤随安.docx", sex:"男", age:"22", tags:["bg", "现代", "顶富", "年下", "粘人", "腹黑", "占有欲强", "混血"], pan:"https://pan.baidu.com/s/1rsKRM49tzq2Pl9zIEJwZHw", pwd:"K87X" },
     { role:"聚桦 · 直播平台", file:"聚桦-直播平台.docx", pan:"https://pan.baidu.com/s/1V0N8CU4S28mgNA71XsNuCA", pwd:"3z6H", sex:"—", age:"—", tags:["bg", "直播", "平台", "np", "特殊"] },
     { role:"俞安", file:"俞安-清冷师尊.docx", pan:"https://pan.baidu.com/s/1l-wKfE5wgKDbkhy_t7H1aA", pwd:"747K", sex:"男", age:"28", tags:["bg", "古风", "仙侠", "修真", "师尊", "年上", "白切黑", "疯批", "占有欲强", "救赎"] },
     { role:"殷慕白", file:"殷慕白.docx", pan:"https://pan.baidu.com/s/1S9yeHO0GuSl-Oto9_dQHhg", pwd:"H8Lt", sex:"男", age:"19", tags:["bg", "年下", "小妈文学", "豪门", "现代"] },
@@ -4415,11 +4491,14 @@ const SITE = {
     }
     if(cd){
       cd.classList.remove("done");
-      cd.innerHTML = '请仔细阅读 · <b id="gsec">15</b> 秒后可同意';
+      cd.innerHTML = '⏳ 请仔细阅读 · <b id="gsec">15</b> 秒后按钮才会亮';
     }
     const sec2 = $("#gsec");
     if(sec2) sec2.textContent = String(GATE_SECONDS);
     document.body.style.overflow = "hidden";
+    // 每次打开都从顶部开始
+    const body = $("#gatebody");
+    if(body) body.scrollTop = 0;
 
     if(gateTimer) clearInterval(gateTimer);
     gateTimer = setInterval(()=>{
@@ -4434,8 +4513,18 @@ const SITE = {
         const c = $("#gcountdown");
         if(c){
           c.classList.add("done");
-          c.innerHTML = "✓ 已阅读完毕，可以继续";
+          c.innerHTML = '👇 请点下方按钮进入';
         }
+        // 如果按钮不在视口里，自动滚过去
+        setTimeout(()=>{
+          const bb = $("#gagree");
+          if(!bb) return;
+          const r = bb.getBoundingClientRect();
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          if(r.bottom > vh - 20 || r.top < 0){
+            bb.scrollIntoView({behavior:"smooth", block:"center"});
+          }
+        }, 120);
       }
     }, 1000);
 
